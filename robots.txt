@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+# Preview: individual pages deliberately set noindex,nofollow.
