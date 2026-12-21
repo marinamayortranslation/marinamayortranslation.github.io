@@ -68,7 +68,7 @@
  info.href = en?'/en/privacy-policy/#cookies':'/es/politica-de-privacidad/#cookies';
  info.textContent = en?'Cookie details':'Más información';
  info.style.cssText='color:inherit;text-decoration:underline';
- message.append(en?'May I use Google Analytics cookies to measure visits and clicks? ':'¿Aceptas cookies de Google Analytics para medir visitas y clics? ',info);
+ message.append(en?'With your permission, I use Google Analytics cookies to understand how people use this site and improve it. ':'Con tu permiso, uso cookies de Google Analytics para saber cómo se utiliza la web y mejorarla. ',info);
  banner.append(message);
  const row=document.createElement('div');
  banner.append(row);
