@@ -571,3 +571,29 @@ html{scroll-padding-top:calc(var(--site-header-height,112px) + 12px)}
 .hy-confidence li:nth-child(2)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23e8cbb1%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%225%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M7.5%203v4M16.5%203v4M3%2010h18M8%2015.5l2.5%202.5%205-5%22%2F%3E%3C%2Fsvg%3E")}
 .hy-confidence li:nth-child(3)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23e8cbb1%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M21.5%2010.8c0%204.7-4.3%208.3-9.5%208.3-1.4%200-2.7-.2-3.8-.6L3%2021l1.3-5.3a7.6%207.6%200%200%201-1.8-4.9C2.5%206.2%206.8%202.5%2012%202.5s9.5%203.7%209.5%208.3Z%22%2F%3E%3Cpath%20stroke-width%3D%222.3%22%20d%3D%22M8%2011h.01M12%2011h.01M16%2011h.01%22%2F%3E%3C%2Fsvg%3E")}
 .hy-confidence li:nth-child(4)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23e8cbb1%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10%2021H5a2%202%200%200%201-2-2V5a2%202%200%200%201%202-2h9l4%204v2M13%203v5h5M7%208h2M7%2012h3M7%2016h1.5%22%2F%3E%3Ccircle%20cx%3D%2215.7%22%20cy%3D%2215.3%22%20r%3D%224.3%22%2F%3E%3Cpath%20d%3D%22m19%2018.5%203%203%22%2F%3E%3C%2Fsvg%3E")}
+
+/* Public footer: understated labels with room for touch and keyboard use. */
+.compact-legal-footer .foot-bottom{padding:10px 0 2px;gap:4px 18px}
+.compact-legal-footer .foot-legal{gap:0 6px}
+.compact-legal-footer .foot-bottom .foot-legal a,
+.compact-legal-footer .foot-bottom .foot-social a{
+  min-height:32px;padding:4px 6px;font-size:12px;line-height:1.45;
+  background:transparent;border:0;color:#554d47;font-weight:400;
+  text-decoration:none;gap:5px
+}
+.compact-legal-footer .foot-bottom a:hover,
+.compact-legal-footer .foot-bottom a:focus-visible{color:#211d19;text-decoration:underline;text-underline-offset:3px}
+.compact-legal-footer .foot-social{gap:4px}
+.compact-legal-footer .foot-social .social-mark,
+.compact-legal-footer .foot-social .google-g{width:15px;height:15px;flex-shrink:0}
+.compact-legal-footer .foot-social .linkedin-mark{font-size:10px;line-height:1;border-radius:2px}
+.compact-legal-footer .foot-office{margin:3px 0 0}
+.compact-legal-footer .office-access{font-size:11px;gap:4px;line-height:1.4;padding:7px 10px;min-height:32px;color:#68605a}
+.compact-legal-footer .office-lock{width:12px;height:12px}
+@media(max-width:600px){
+  .compact-legal-footer .foot-bottom .foot-legal a,
+  .compact-legal-footer .foot-bottom .foot-social a,
+  .compact-legal-footer .office-access{min-height:38px}
+  .compact-legal-footer .foot-legal{display:grid;grid-template-columns:repeat(2,auto);column-gap:12px}
+  .compact-legal-footer .foot-bottom a{justify-content:center}
+}
