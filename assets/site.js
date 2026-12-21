@@ -41,14 +41,36 @@
  } catch {}
  const banner = document.createElement('section');
  banner.setAttribute('aria-label',en?'Analytics cookies':'Cookies de análisis');
- banner.style.cssText='position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:99999;background:#fff;color:#181818;border:1px solid #bbb;box-shadow:0 6px 24px #0002;width:min(620px,94vw);padding:16px;box-sizing:border-box;font:15px/1.45 system-ui;max-height:70vh;overflow:auto';
+ banner.className='mm-consent';
+ const style=document.createElement('style');
+ style.textContent=`
+ .mm-consent{position:fixed;inset:auto 0 0;z-index:9999;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 18px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:#fffaf6;color:#302722;border-top:1px solid #dfd4cc;font:14px/1.4 system-ui,sans-serif;text-align:center;max-height:45vh;overflow:auto}
+ .mm-consent div{display:flex;gap:8px}
+ .mm-consent button{background:#fffaf6;color:#302722;border:1px solid #86776c;padding:6px 15px;min-height:36px;border-radius:5px;font:inherit;cursor:pointer}
+ .mm-consent button:hover,.mm-consent button:focus-visible{background:#f1e4da}
+ html.mm-consent-open{scroll-padding-bottom:var(--mm-bar)}
+ html.mm-consent-open body::after{content:"";display:block;height:var(--mm-bar)}
+ html.mm-consent-open .talk-float{bottom:calc(var(--mm-bar) + 10px)}
+ @media(max-width:600px){.mm-consent{font-size:13px;padding-top:6px}.mm-consent button{min-width:100px}}
+ `;
+ document.head.append(style);
+ const message=document.createElement('span');
+ const root=document.documentElement;
+ const sizeBar=()=>{if(banner.isConnected)root.style.setProperty('--mm-bar',banner.offsetHeight+'px')};
+ const observer=window.ResizeObserver?new ResizeObserver(sizeBar):null;
+ function showBar(){
+   document.body.append(banner);
+   sizeBar();
+   root.classList.add('mm-consent-open');
+   observer?.observe(banner);
+ }
  const info = document.createElement('a');
  info.href = en?'/en/privacy-policy/#cookies':'/es/politica-de-privacidad/#cookies';
  info.textContent = en?'Cookie details':'Más información';
  info.style.cssText='color:inherit;text-decoration:underline';
- banner.append(en?'May I use Google Analytics cookies to measure visits and clicks on pricing, order and contact buttons? You can change your choice in the footer. ':'¿Me permites usar cookies de Google Analytics para medir visitas y clics en los botones de precio, encargo y contacto? Puedes cambiar tu elección al pie de página. ',info);
+ message.append(en?'May I use Google Analytics cookies to measure visits and clicks? ':'¿Aceptas cookies de Google Analytics para medir visitas y clics? ',info);
+ banner.append(message);
  const row=document.createElement('div');
- row.style.cssText='display:flex;gap:12px;margin-top:12px';
  banner.append(row);
  let started=false;
  function start(){
@@ -80,6 +102,9 @@
  function choose(value){
    choice=value;
    try{localStorage.setItem(key,JSON.stringify({value,until:Date.now()+15552000000}))}catch{}
+   observer?.disconnect();
+   root.classList.remove('mm-consent-open');
+   root.style.removeProperty('--mm-bar');
    banner.remove();
    if(value==='yes')return start();
    window['ga-disable-'+id]=true;
@@ -92,17 +117,16 @@
  for(const [value,label] of [['no',en?'Reject':'Rechazar'],['yes',en?'Accept':'Aceptar']]){
    const b=document.createElement('button');
    b.type='button'; b.textContent=label;
-   b.style.cssText='flex:1;background:#191919;color:white;font:inherit;border:0;padding:11px;cursor:pointer;border-radius:4px';
    b.onclick=()=>choose(value);
    row.append(b);
  }
  if(link){
    const edit=document.createElement('a');
    edit.href='#cookies'; edit.textContent=en?'Cookie settings':'Configurar cookies';
-   edit.onclick=e=>{e.preventDefault();document.body.append(banner);row.firstChild.focus()};
+   edit.onclick=e=>{e.preventDefault();showBar();row.firstChild.focus()};
    link.after(edit);
  }
  window.addEventListener('storage',e=>{if(e.key===key || e.key===null)location.reload()});
- if(!choice)document.body.append(banner);
+ if(!choice)showBar();
  else start();
 })();
