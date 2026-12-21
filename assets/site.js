@@ -44,14 +44,14 @@
  banner.className='mm-consent';
  const style=document.createElement('style');
  style.textContent=`
- .mm-consent{position:fixed;inset:auto 0 0;z-index:9999;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 18px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:#fffaf6;color:#302722;border-top:1px solid #dfd4cc;font:14px/1.4 system-ui,sans-serif;text-align:center;max-height:45vh;overflow:auto}
- .mm-consent div{display:flex;gap:8px}
+ .mm-consent{position:fixed;inset:auto 0 0;z-index:9999;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 18px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:#fffaf6;color:#302722;border-top:1px solid #dfd4cc;font:13px/1.4 system-ui,sans-serif;text-align:center;max-height:45vh;overflow:auto}
+ .mm-consent div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:100%}
  .mm-consent button{background:#fffaf6;color:#302722;border:1px solid #86776c;padding:6px 15px;min-height:36px;border-radius:5px;font:inherit;cursor:pointer}
  .mm-consent button:hover,.mm-consent button:focus-visible{background:#f1e4da}
  html.mm-consent-open{scroll-padding-bottom:var(--mm-bar)}
  html.mm-consent-open body::after{content:"";display:block;height:var(--mm-bar)}
  html.mm-consent-open .talk-float{bottom:calc(var(--mm-bar) + 10px)}
- @media(max-width:600px){.mm-consent{font-size:13px;padding-top:6px}.mm-consent button{min-width:100px}}
+ @media(max-width:600px){.mm-consent{font-size:13px;padding-top:6px}.mm-consent button{padding:6px 9px}}
  `;
  document.head.append(style);
  const message=document.createElement('span');
@@ -66,9 +66,9 @@
  }
  const info = document.createElement('a');
  info.href = en?'/en/privacy-policy/#cookies':'/es/politica-de-privacidad/#cookies';
- info.textContent = en?'Cookie details':'Más información';
+ info.textContent = en?'Google Analytics details':'Más información sobre Google Analytics';
  info.style.cssText='color:inherit;text-decoration:underline';
- message.append(en?'With your permission, I use Google Analytics cookies to understand how people use this site and improve it. ':'Con tu permiso, uso cookies de Google Analytics para saber cómo se utiliza la web y mejorarla. ',info);
+ message.append(en?'I use analytics cookies to improve your experience on this website. ':'Utilizo cookies de análisis para mejorar tu experiencia en esta web. ',info);
  banner.append(message);
  const row=document.createElement('div');
  banner.append(row);
@@ -114,7 +114,7 @@
    }
    if(started)location.reload();
  }
- for(const [value,label] of [['no',en?'Reject':'Rechazar'],['yes',en?'Accept':'Aceptar']]){
+ for(const [value,label] of [['no',en?'Necessary only':'Solo las necesarias'],['yes',en?'Accept all':'Aceptar todas']]){
    const b=document.createElement('button');
    b.type='button'; b.textContent=label;
    b.onclick=()=>choose(value);
