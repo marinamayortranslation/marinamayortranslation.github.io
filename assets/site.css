@@ -593,3 +593,6 @@ html{scroll-padding-top:calc(var(--site-header-height,112px) + 12px)}
   .compact-legal-footer .foot-legal{display:grid;grid-template-columns:repeat(2,auto);column-gap:12px}
   .compact-legal-footer .foot-bottom a{justify-content:center}
 }
+
+/* La oficina se abre desde el acceso privado directo, no desde el pie comercial. */
+.foot-office,.office-access{display:none!important}
