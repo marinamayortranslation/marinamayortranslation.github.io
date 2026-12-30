@@ -129,8 +129,9 @@
      if(a.matches('[data-document-search]')){lastSearch='';emit('abrir_buscador',{ubicacion_boton:'cabecera'});return;}
      if(a.closest('.document-search-results')&&url){recordSearch();emit('clic_resultado_busqueda',{...searchData(),destino:clean(url.pathname)});return;}
      const quoteLink=internal&&/^\/(es\/presupuesto|en\/quote)\/?$/.test(url.pathname);
-     const event=a.id==='hy-order'?(url?.searchParams.get('kind')==='quote'?'solicitud_presupuesto':'inicio_encargo'):url?.hostname==='wa.me'?'clic_whatsapp':url?.protocol==='mailto:'?'clic_email':quoteLink?(url.searchParams.get('kind')==='order'?'inicio_encargo':'solicitud_presupuesto'):internal&&url.hash==='#presupuesto'?'consulta_precio':a.tagName==='A'?'clic_enlace':'clic_control';
-     const destino=internal?clean(url.pathname+url.hash):url?.hostname==='wa.me'?'whatsapp':url?.protocol==='mailto:'?'email':url?'externo':'';
+     const officeLink=url?.hostname==='oficina.marinamayor.com';
+     const event=officeLink?'clic_oficina':a.id==='hy-order'?(url?.searchParams.get('kind')==='quote'?'solicitud_presupuesto':'inicio_encargo'):url?.hostname==='wa.me'?'clic_whatsapp':url?.protocol==='mailto:'?'clic_email':quoteLink?(url.searchParams.get('kind')==='order'?'inicio_encargo':'solicitud_presupuesto'):internal&&url.hash==='#presupuesto'?'consulta_precio':a.tagName==='A'?'clic_enlace':'clic_control';
+     const destino=officeLink?'oficina':internal?clean(url.pathname+url.hash):url?.hostname==='wa.me'?'whatsapp':url?.protocol==='mailto:'?'email':url?'externo':'';
      const control=clean(a.id)||clean(a.getAttribute('class')?.split(/\s+/)[0])||a.tagName.toLowerCase();
      emit(event,{...context(a),destino,control});
    },true);
