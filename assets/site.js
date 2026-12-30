@@ -92,12 +92,53 @@
    script.async=true; script.referrerPolicy='origin';
    script.src='https://www.googletagmanager.com/gtag/js?id='+id;
    document.head.append(script);
+   const clean=value=>typeof value==='string'&&/^[a-z0-9_/#-]{1,100}$/i.test(value)?value:'';
+   const page=location.pathname.split('/').filter(Boolean).slice(1).join('/')||'inicio';
+   const emit=(event,params={})=>{if(choice==='yes')tag('event',event,{idioma_web:en?'en':'es',pagina_origen:clean(location.pathname)||'/',...params});};
+   const form=document.getElementById('quote-form'),calc=document.querySelector('[data-calculator]');
+   function context(a){
+     const isQuote=a?.id==='request-wa'||a?.id==='request-email';
+     const isCalc=a?.id==='hy-order';
+     const url=a instanceof HTMLAnchorElement?new URL(a.href,location.href):null;
+     const doc=isQuote?form?.elements.document_type?.value:isCalc?(calc?.querySelector('#hy-doc')?.selectedOptions[0]?.dataset.docId||calc?.querySelector('#hy-doc')?.value):url?.origin===location.origin?url.searchParams.get('document'):'';
+     const dir=isQuote?form?.elements.direction?.value:isCalc?(calc?.querySelector('#hy-dir')?.selectedIndex===0?'en-es':'es-en'):url?.origin===location.origin?url.searchParams.get('direction'):'';
+     const position=isQuote?'envio_presupuesto':a?.classList.contains('talk-float')?'flotante':a?.dataset.contactPosition|| (a?.closest('footer')?'pie':a?.closest('header')?'cabecera':'contenido');
+     return {ubicacion_boton:clean(position),tipo_documento:clean(doc)||clean(a?.dataset.documentType)||clean(page)||'inicio',sentido_traduccion:['en-es','es-en'].includes(dir)?dir:'no_especificado'};
+   }
+   const dialog=document.querySelector('#document-search-dialog'),search=dialog?.querySelector('input[type="search"]'),list=dialog?.querySelector('.document-search-results');
+   // Closed vocabulary: never send unrestricted text typed by a visitor to Analytics.
+   const documentWords=new Set(('certificado certificados partida partidas literal nacimiento birth matrimonio marriage boda wedding solteria single status defuncion death antecedentes penal penales criminal record records police policial policiales acro fbi dbs rcmp afp nbi apostilla apostille titulo titulos title degree diploma university universitario universidad academic transcript academico academica estudios study student notas calificaciones grades medico medica medical health salud pension retirement jubilacion permiso conducir driving licence license autorizacion viaje menores parental travel authorisation authorization bancario bank cuenta account saldo balance extracto statement titularidad ownership ingresos income proof nomina payslip salario salary empleo employment employer trabajo work laboral vida history seguridad social tax fiscal renta return deuda loan prestamo cancelacion settlement certificado professional profesional colegiacion registration good standing empresa company corporate mercantil sociedades contrato contract alquiler rental agreement vivienda property compraventa venta compra purchase funds fondos solvencia credit report regimen economico matrimonial teletrabajo remote digital nomada nomad visa visado residency residence residencia nacionalidad citizenship immigration inmigracion canada canadian uk us usa united kingdom states reino unido estados unidos australia australian australiano espana spain spanish espanol inglesa ingles english traduccion traducciones translation sworn jurada jurado sworn translator traductor traductora alicante costa blanca maec precio precios cost costs urgent urgente express apostillado apostilled legalizacion legalization digital firma signature pdf papel paper de del la el los las un una al a en para por con y o to for of the in and or from').split(' '));
+   let searchTimer,lastSearch='';
+   function searchData(){
+     const q=search?.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()||'';
+     if(q.length<2)return null;
+     const words=q.split(/[^a-z]+/).filter(Boolean);
+     const known=words.filter(w=>documentWords.has(w));
+     const hasUnknown=words.length!==known.length||/[^a-z\s-]/.test(q);
+     const term=(known.join(' ').slice(0,80)||'otro')+(known.length&&hasUnknown?' [otro]':'');
+     return {search_term:term,numero_resultados:list?.querySelectorAll('a').length||0};
+   }
+   function recordSearch(){clearTimeout(searchTimer);const data=searchData();if(!data)return;const signature=JSON.stringify(data);if(signature===lastSearch)return;lastSearch=signature;emit('view_search_results',data);}
+   search?.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(recordSearch,1100);});
+   dialog?.addEventListener('close',recordSearch);
+   dialog?.querySelector('form')?.addEventListener('submit',()=>{recordSearch();const first=list?.querySelector('a');if(first&&search?.value.trim())emit('clic_resultado_busqueda',{...searchData(),destino:clean(first.pathname)});},true);
    document.addEventListener('click',e=>{
-     const a=e.target.closest('a');
-     if(!a || choice!=='yes')return;
-     const event=a.id==='hy-order'?'inicio_encargo':a.hostname==='wa.me'?'clic_whatsapp':a.protocol==='mailto:'?'clic_email':a.getAttribute('href')==='#presupuesto'?'consulta_precio':'';
-     if(event)tag('event',event);
+     const a=e.target.closest('a,button,summary');
+     if(!a||choice!=='yes'||a.closest('.mm-consent'))return;
+     const url=a instanceof HTMLAnchorElement?new URL(a.href,location.href):null,internal=url?.origin===location.origin;
+     if(a.matches('[data-document-search]')){lastSearch='';emit('abrir_buscador',{ubicacion_boton:'cabecera'});return;}
+     if(a.closest('.document-search-results')&&url){recordSearch();emit('clic_resultado_busqueda',{...searchData(),destino:clean(url.pathname)});return;}
+     const quoteLink=internal&&/^\/(es\/presupuesto|en\/quote)\/?$/.test(url.pathname);
+     const event=a.id==='hy-order'?(url?.searchParams.get('kind')==='quote'?'solicitud_presupuesto':'inicio_encargo'):url?.hostname==='wa.me'?'clic_whatsapp':url?.protocol==='mailto:'?'clic_email':quoteLink?(url.searchParams.get('kind')==='order'?'inicio_encargo':'solicitud_presupuesto'):internal&&url.hash==='#presupuesto'?'consulta_precio':a.tagName==='A'?'clic_enlace':'clic_control';
+     const destino=internal?clean(url.pathname+url.hash):url?.hostname==='wa.me'?'whatsapp':url?.protocol==='mailto:'?'email':url?'externo':'';
+     const control=clean(a.id)||clean(a.getAttribute('class')?.split(/\s+/)[0])||a.tagName.toLowerCase();
+     emit(event,{...context(a),destino,control});
    },true);
+   document.addEventListener('change',e=>{
+     const el=e.target;
+     if(el.matches('#hy-doc,[name="document_type"]'))emit('seleccion_documento',{tipo_documento:clean(el.value)||'otro'});
+     if(el.matches('#hy-dir,[name="direction"]')){const dir=el.id==='hy-dir'?(el.selectedIndex===0?'en-es':'es-en'):el.value;if(['en-es','es-en'].includes(dir))emit('seleccion_sentido',{sentido_traduccion:dir});}
+   });
  }
  function choose(value){
    choice=value;

@@ -22,7 +22,8 @@
  if(["ordinary","certified","express","intl"].includes(presetShipping))f.shipping.value=presetShipping;
  extra.checked=params.get("extra")==="1";
  const complete=hasDoc&&hasDir&&hasSpeed&&hasFormat;
- fields.hidden=complete;
+ const detailsPanel=document.getElementById("translation-details");
+ fields.hidden=complete;if(detailsPanel)detailsPanel.hidden=complete;
  const selected=input=>input.selectedOptions[0]?.textContent||"";
  const money=n=>new Intl.NumberFormat(es?"es-ES":"en-GB",{style:"currency",currency:"EUR",minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}).format(n);
  const own=(object,key)=>Object.prototype.hasOwnProperty.call(object,key);
@@ -62,20 +63,23 @@
    $("request-email").href="mailto:info@marinamayor.com?subject="+encodeURIComponent(order?tr("Encargo de traducción jurada","Sworn translation order"):tr("Presupuesto de traducción jurada","Sworn translation quote"))+"&body="+encodeURIComponent(lines.join("\n"));
    submitLabel();
  };
- $("edit-selection").addEventListener("click",()=>{fields.hidden=false;fields.scrollIntoView({block:"start"});dir.focus({preventScroll:true});});
+ $("edit-selection").addEventListener("click",()=>{fields.hidden=false;if(detailsPanel)detailsPanel.hidden=false;fields.scrollIntoView({block:"start"});dir.focus({preventScroll:true});});
  fields.addEventListener("change",calculate);
  const preview=form.dataset.preview==="true",endpoint=String(config.uploadEndpoint||""),privacy=String(es?config.privacyEs||"":config.privacyEn||"");
  const validRelative=value=>/^\/(?!\/)[^\s\\?#]+(?:\/)?$/.test(value);
- const live=!preview&&validRelative(endpoint)&&validRelative(privacy);
+ const live=!preview&&config.uploadEnabled===true&&validRelative(endpoint)&&validRelative(privacy);
+ const uploadOnly=document.getElementById("upload-only");if(uploadOnly)uploadOnly.hidden=!(live||preview);
+ if(live||preview){if(detailsPanel)detailsPanel.hidden=false;const uploadLink=document.createElement("a");uploadLink.className="btn outline";uploadLink.href="#translation-details";uploadLink.textContent=tr("Subir documento","Upload document");document.querySelector(".send-actions")?.append(uploadLink);}
  const file=$("documents"),result=$("quote-result"),fileSummary=$("file-summary"),status=document.querySelector("[data-upload-status]"),submit=form.querySelector("button[type=submit]"),consent=form.querySelector("[data-upload-consent]"),ack=consent.querySelector("input");
  function submitLabel(){submit.textContent=live?(kind.value==="order"?tr("Enviar encargo","Send order"):tr("Solicitar presupuesto","Request quote")):preview?tr("Probar envío (sin enviar)","Test submission (do not send)"):tr("Subida aún no disponible","Upload not available yet");}
- if(live){status.textContent=tr("Adjunta una copia completa y legible. Trato tus documentos con estricta confidencialidad.","Attach a complete, readable copy. I treat your documents with strict confidentiality.");consent.hidden=false;consent.querySelector("a").href=privacy;ack.required=true;file.disabled=false;}
- else if(!preview){form.classList.add("upload-off");document.querySelector('.send-actions a[href="#subir"]')?.setAttribute("hidden","");status.textContent=tr("La subida web todavía no está disponible. Consulta conmigo por WhatsApp o email.","Web upload is not available yet. Contact me via WhatsApp or email.");file.disabled=true;[f.name,f.phone,f.email,f.deadline,f.notes].forEach(field=>{if(field)field.disabled=true;});}
+ if(live){status.hidden=false;status.textContent=tr("Adjunta una copia completa y legible. Trato tus documentos con estricta confidencialidad.","Attach a complete, readable copy. I treat your documents with strict confidentiality.");consent.hidden=false;consent.querySelector("a").href=privacy;ack.required=true;file.disabled=false;}
+ else if(!preview){status.hidden=true;file.disabled=true;[f.name,f.phone,f.email,f.deadline,f.notes].forEach(field=>{if(field)field.disabled=true;});}
  submit.disabled=!live&&!preview;
  function verifyFiles(){const files=Array.from(file.files||[]);const ok=files.length<=10&&files.every(f=>f.size<=15*1024*1024&&/\.(pdf|jpe?g|png)$/i.test(f.name));file.setCustomValidity(ok?"":tr("Máximo 10 archivos PDF, JPG o PNG, hasta 15 MB cada uno.","Up to 10 PDF, JPG or PNG files, each up to 15 MB."));fileSummary.textContent=files.length?tr(files.length+" archivo(s) seleccionado(s).",files.length+" file(s) selected."):"";return ok;}
  file.addEventListener("change",verifyFiles);
  form.addEventListener("submit",async event=>{
   event.preventDefault();
+  if(!live&&!preview)return;
   if(!form.reportValidity()||!verifyFiles())return;
   if(!file.files.length){result.textContent=tr("Adjunta al menos un documento.","Attach at least one document.");file.focus();return;}
   if(preview){result.textContent=tr("Prueba completada. No se ha enviado ni guardado ningún documento o dato.","Test completed. No documents or data were sent or stored.");return;}
